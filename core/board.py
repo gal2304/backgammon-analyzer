@@ -14,5 +14,28 @@ class BackgammonBoard:
             board_string += str(pose) + " "
         return board_string
 
-    def get_board_state(self) -> list:
-        return list(self.board_list)
+    def get_checker(self, index):
+        if 0 <= index <= 25:
+            return self.board_list[index]
+        else:
+            raise IndexError("Index must be between 0 and 25 inclusive.")
+
+    @staticmethod
+    def build_board(detections, mapper):
+        board = BackgammonBoard()
+        for x_center, y_center, label in detections:
+            if label not in ["WHITE_CHECKER", "BLACK_CHECKER", "WHITE_BAR_CHECKER", "BLACK_BAR_CHECKER"]:
+                continue
+            index = mapper.get_board_index(x_center, y_center)
+            if label in ["WHITE_CHECKER", "WHITE_BAR_CHECKER"]:
+                color_value = 1
+            else:
+                color_value = -1
+            if label == "WHITE_BAR_CHECKER":
+                index = 0
+            elif label == "BLACK_BAR_CHECKER":
+                index = 25
+            current_value = board.get_checker(index)
+            new_value = current_value + color_value
+            board.set_checker(index, new_value)
+        return board

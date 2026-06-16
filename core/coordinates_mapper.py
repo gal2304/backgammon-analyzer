@@ -33,10 +33,10 @@ class CoordinatesMapper:
             if y_center < self.right_board[1]:  # right upper quarter
                 quarter_start = 19
                 normalized_x = (x_center - self.right_board_min_x) / \
-                    (self.left_board_max_x - self.left_board_min_x)
+                    (self.right_board_max_x - self.right_board_min_x)
             else:
                 quarter_start = 1
                 normalized_x = (self.right_board_max_x - x_center) / \
-                    (self.left_board_max_x - self.left_board_min_x)
+                    (self.right_board_max_x - self.right_board_min_x)
 
         return quarter_start + int(6 * normalized_x)
