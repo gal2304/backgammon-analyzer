@@ -13,3 +13,6 @@ class BackgammonBoard:
         for pose in self.board_list:
             board_string += str(pose) + " "
         return board_string
+
+    def get_board_state(self) -> list:
+        return list(self.board_list)
