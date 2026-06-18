@@ -4,15 +4,15 @@ __pycache__/
 # macOS metadata
 .DS_Store
 
-# Claude Code context file — local only, not for the repo
+# Claude Code context file — local only
 CLAUDE.md
 
-# Model weights and checkpoints — large binaries, not for the repo
+# Model weights and checkpoints — large binaries
 models/*.pt
 models/checkpoints/
 model.pt
 
-# Test images — large binaries, not for the repo
+# Test images — large binaries
 tests/*.HEIC
 tests/*.jpg
 tests/*.png

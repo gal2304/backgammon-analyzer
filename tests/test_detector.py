@@ -8,9 +8,7 @@ MODEL_PATH = os.path.join(os.path.dirname(
 
 
 def run_detector_test(image_path: str) -> None:
-    print("============================================")
     print(" STARTING BOARD DETECTOR INTEGRATION TEST")
-    print("============================================\n")
 
     try:
         print("Step 1: Loading BoardDetector...")
