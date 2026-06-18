@@ -4,7 +4,7 @@ from detectors import BoardDetector
 
 VALID_LABELS = {"checker", "white_checker", "half_board", "bar"}
 MODEL_PATH = os.path.join(os.path.dirname(
-    __file__), "..", "models", "yolo_backgammon_v1.pt")
+    __file__), "..", "models", "yolo_backgammon_v2.pt")
 
 
 def run_detector_test(image_path: str) -> None:
