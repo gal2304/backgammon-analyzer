@@ -1,0 +1,9 @@
+Training 500,000 self-play episodes → /Users/gallavi2304/Desktop/Workspace/backgammon_analyzer/models/td_gammon_weights.pt
+
+Episode 100,000  →  vs_prev: N/A        vs_random: 100.0%
+Episode 200,000  →  vs_prev: 55.0%    vs_random: 100.0%
+Episode 300,000  →  vs_prev: 43.0%    vs_random: 100.0%
+Episode 400,000  →  vs_prev: 42.0%    vs_random: 100.0%
+Episode 500,000  →  vs_prev: 43.0%    vs_random: 100.0%
+
+Done. Weights saved to /Users/gallavi2304/Desktop/Workspace/backgammon_analyzer/models/td_gammon_weights.pt

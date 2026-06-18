@@ -3,7 +3,7 @@ from gym_backgammon.envs.backgammon import WHITE, BLACK
 import time
 
 
-def run_engine_test():
+def run_engine_test() -> None:
     print("=============================================")
     print(" STARTING BACKGAMMON ENGINE INTEGRATION TEST")
     print("=============================================\n")

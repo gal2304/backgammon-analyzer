@@ -14,7 +14,7 @@ HIDDEN_NODES = 80  # must match the value used in train_bootstrap.py
 
 class TDGammonNet(nn.Module):
     # Defines the neural network class, inheriting from PyTorch's base nn.Module
-    def __init__(self, input_slots=198, hidden_nodes=HIDDEN_NODES, output_nodes=1):
+    def __init__(self, input_slots: int = 198, hidden_nodes: int = HIDDEN_NODES, output_nodes: int = 1) -> None:
         # Calls the constructor of the parent class (nn.Module)
         super(TDGammonNet, self).__init__()
         self.classifier = nn.Sequential(
@@ -24,12 +24,12 @@ class TDGammonNet(nn.Module):
             nn.Sigmoid(),
         )
 
-    def forward(self, x):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.classifier(x)
 
 
 class BackgammonEngine:
-    def __init__(self, weights_filename="td_gammon_weights.pt"):
+    def __init__(self, weights_filename: str = "td_gammon_weights.pt") -> None:
         base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         weights_path = os.path.join(base_dir, "models", weights_filename)
 
@@ -46,12 +46,12 @@ class BackgammonEngine:
 
         self.game = Game()
 
-    def predict(self, board_vector):
+    def predict(self, board_vector: list[float]) -> float:
         """Returns White's win probability (0.0 – 1.0) for a 198 element board vector."""
         with torch.no_grad():
             return self.model(torch.FloatTensor(board_vector)).item()
 
-    def get_legal_moves(self, player, dice):
+    def get_legal_moves(self, player: int, dice: tuple[int, int]) -> set:
         """
         player : WHITE (0) or BLACK (1)
         gym_backgammon moves White in the decreasing direction, so White's dice
@@ -60,7 +60,7 @@ class BackgammonEngine:
         roll = (-dice[0], -dice[1]) if player == WHITE else (dice[0], dice[1])
         return self.game.get_valid_plays(player, roll)
 
-    def predict_best_move(self, player, dice):
+    def predict_best_move(self, player: int, dice: tuple[int, int]) -> tuple[tuple | None, float]:
         """
         The returned `best_move` tuple represents the optimal move sequence:
         - Regular Move: A tuple of two pairs, e.g., ((6, 2), (8, 6)) -> moves a checker from 6 to 2, and another from 8 to 6.

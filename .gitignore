@@ -1,11 +1,21 @@
 __pycache__/
 *.pyc
+
+# macOS metadata
+.DS_Store
+
 # Claude Code context file — local only, not for the repo
 CLAUDE.md
 
 # Model weights and checkpoints — large binaries, not for the repo
 models/*.pt
 models/checkpoints/
+model.pt
+
+# Test images — large binaries, not for the repo
+tests/*.HEIC
+tests/*.jpg
+tests/*.png
 
 # Uploaded images from Flask server
 uploads/

@@ -1,5 +1,8 @@
+from __future__ import annotations
+
+
 class CoordinatesMapper:
-    def __init__(self, left_board, right_board):
+    def __init__(self, left_board: tuple[float, float, float, float], right_board: tuple[float, float, float, float]) -> None:
         """ left board and right boards are lists of [x_center, y_center, width, height]"""
         self.left_board = left_board
         self.right_board = right_board
@@ -15,7 +18,28 @@ class CoordinatesMapper:
         self.x_min_bar = left_board[0] + self.left_board_width / 2
         self.x_max_bar = right_board[0] - self.right_board_width / 2
 
-    def get_board_index(self, x_center, y_center):
+    @staticmethod
+    def from_detections(detections: list[tuple[float, float, float, float, str]]) -> CoordinatesMapper:
+        half_boards = []
+
+        for x, y, w, h, label in detections:
+            if label == "half_board":
+                half_boards.append((x, y, w, h))
+
+        if len(half_boards) < 2:
+            raise ValueError(
+                "Expected two half_board detections, but found fewer.")
+
+        if half_boards[0][0] < half_boards[1][0]:
+            left_board = half_boards[0]
+            right_board = half_boards[1]
+        else:
+            left_board = half_boards[1]
+            right_board = half_boards[0]
+
+        return CoordinatesMapper(left_board, right_board)
+
+    def get_board_index(self, x_center: float, y_center: float) -> int | str:
         # takes checker coordinates and return the square number (1-24)
         if self.x_min_bar < x_center < self.x_max_bar:
             return "Bar"

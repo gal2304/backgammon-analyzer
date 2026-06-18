@@ -1,9 +1,13 @@
+from __future__ import annotations
+from .coordinates_mapper import CoordinatesMapper
+
+
 class BackgammonBoard:
-    def __init__(self):
+    def __init__(self) -> None:
         # idx 0 = white in bar. idx 1 - 24 squares in board, idx 25 = black in bar
         self.board_list = [0] * 26
 
-    def set_checker(self, index, count):
+    def set_checker(self, index: int, count: int) -> None:
         # update the the checker amount in a specific index
         if 0 <= index <= 25:
             self.board_list[index] = count
@@ -14,28 +18,22 @@ class BackgammonBoard:
             board_string += str(pose) + " "
         return board_string
 
-    def get_checker(self, index):
+    def get_checker(self, index: int) -> int:
         if 0 <= index <= 25:
             return self.board_list[index]
         else:
             raise IndexError("Index must be between 0 and 25 inclusive.")
 
     @staticmethod
-    def build_board(detections, mapper):
+    def build_board(detections: list[tuple[float, float, float, float, str]], mapper: CoordinatesMapper) -> BackgammonBoard:
         board = BackgammonBoard()
-        for x_center, y_center, label in detections:
-            if label not in ["WHITE_CHECKER", "BLACK_CHECKER", "WHITE_BAR_CHECKER", "BLACK_BAR_CHECKER"]:
+        for x_center, y_center, _, _, label in detections:
+            if label not in ["checker", "white_checker"]:
                 continue
+            color_value = 1 if label == "white_checker" else -1
             index = mapper.get_board_index(x_center, y_center)
-            if label in ["WHITE_CHECKER", "WHITE_BAR_CHECKER"]:
-                color_value = 1
-            else:
-                color_value = -1
-            if label == "WHITE_BAR_CHECKER":
-                index = 0
-            elif label == "BLACK_BAR_CHECKER":
-                index = 25
+            if index == "Bar":
+                index = 0 if label == "white_checker" else 25
             current_value = board.get_checker(index)
-            new_value = current_value + color_value
-            board.set_checker(index, new_value)
+            board.set_checker(index, current_value + color_value)
         return board

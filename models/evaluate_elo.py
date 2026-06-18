@@ -36,7 +36,7 @@ from gym_backgammon.envs.backgammon import Backgammon as Game, WHITE, BLACK
 # ── Network (must match train_bootstrap.py and neural_net_engine.py) ─────────
 
 class TDGammonNet(nn.Module):
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__()
         self.classifier = nn.Sequential(
             nn.Linear(198, HIDDEN_NODES),
@@ -45,25 +45,25 @@ class TDGammonNet(nn.Module):
             nn.Sigmoid(),
         )
 
-    def forward(self, x):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.classifier(x)
 
 
 # ── Game helpers ──────────────────────────────────────────────────────────────
 
-def get_dice(player):
+def get_dice(player: int) -> tuple[int, int]:
     d1, d2 = random.randint(1, 6), random.randint(1, 6)
     return (-d1, -d2) if player == WHITE else (d1, d2)
 
 
-def opening_roll():
+def opening_roll() -> tuple[int, tuple[int, int]]:
     while True:
         d1, d2 = random.randint(1, 6), random.randint(1, 6)
         if d1 != d2:
             return (WHITE, (-d1, -d2)) if d1 > d2 else (BLACK, (d1, d2))
 
 
-def greedy_move(model, game, player, roll):
+def greedy_move(model: TDGammonNet, game: Game, player: int, roll: tuple[int, int]) -> tuple | None:
     plays = game.get_valid_plays(player, roll)
     if not plays:
         return None
@@ -83,11 +83,11 @@ def greedy_move(model, game, player, roll):
 
 # ── Elo helpers ───────────────────────────────────────────────────────────────
 
-def expected(rating_a, rating_b):
+def expected(rating_a: float, rating_b: float) -> float:
     return 1.0 / (1.0 + 10 ** ((rating_b - rating_a) / 400.0))
 
 
-def update_elo(ratings, name_a, name_b, score_a):
+def update_elo(ratings: dict[str, float], name_a: str, name_b: str, score_a: float) -> None:
     """Update ratings in-place after a single game. score_a=1 if A won, 0 if B won."""
     e_a = expected(ratings[name_a], ratings[name_b])
     e_b = 1.0 - e_a
@@ -97,7 +97,7 @@ def update_elo(ratings, name_a, name_b, score_a):
 
 # ── Tournament ────────────────────────────────────────────────────────────────
 
-def play_game(white_model, black_model):
+def play_game(white_model: TDGammonNet, black_model: TDGammonNet) -> int:
     """Returns WHITE if white_model won, else BLACK."""
     game = Game()
     player, roll = opening_roll()
@@ -114,7 +114,7 @@ def play_game(white_model, black_model):
     return WHITE  # fallback for runaway games (extremely rare)
 
 
-def run_tournament():
+def run_tournament() -> None:
     # Load all checkpoints in sorted order
     paths = sorted(glob.glob(os.path.join(CHECKPOINT_DIR, "ep_*.pt")))
     if len(paths) < 2:
