@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backgammon Analyzer</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+    <h1>Backgammon Analyzer</h1>
+
+    <form id="analyzeForm">
+        <div class="form-group">
+            <label>Board Photo</label>
+            <input type="file" id="file" name="file" accept="image/*" capture="environment" required>
+            <p class="photo-tip">// shoot from directly above, full board in frame, good light</p>
+        </div>
+        <div class="form-group">
+            <label>Player Turn</label>
+            <input type="hidden" name="player_turn" id="player_turn" value="white">
+            <div class="player-select">
+                <div class="player-card white-card active" data-value="white">
+                    <div class="checker-icon white-icon"></div>
+                    <div class="player-info">
+                        <span class="player-name">WHITE</span>
+                        <span class="player-status">&#9658; SELECTED</span>
+                    </div>
+                </div>
+                <div class="player-card black-card" data-value="black">
+                    <div class="checker-icon black-icon"></div>
+                    <div class="player-info">
+                        <span class="player-name">BLACK</span>
+                        <span class="player-status">TAP TO SELECT</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Die 1</label>
+            <input type="number" name="dice_roll1" id="dice_roll1" min="1" max="6" value="1" required>
+        </div>
+        <div class="form-group">
+            <label>Die 2</label>
+            <input type="number" name="dice_roll2" id="dice_roll2" min="1" max="6" value="1" required>
+        </div>
+        <button type="submit">Analyze</button>
+    </form>
+
+    <div id="error"></div>
+
+    <div id="result">
+        <h2>Best Move</h2>
+        <div id="moves"></div>
+        <p class="probability" id="probability"></p>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+
+</html>

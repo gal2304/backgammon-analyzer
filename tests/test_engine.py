@@ -4,9 +4,7 @@ import time
 
 
 def run_engine_test() -> None:
-    print("=============================================")
     print(" STARTING BACKGAMMON ENGINE INTEGRATION TEST")
-    print("=============================================\n")
 
     try:
         print("Step 1: Initializing BackgammonEngine...")

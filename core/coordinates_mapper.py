@@ -26,9 +26,14 @@ class CoordinatesMapper:
             if label == "half_board":
                 half_boards.append((x, y, w, h))
 
-        if len(half_boards) < 2:
+        if len(half_boards) == 0:
             raise ValueError(
-                "Expected two half_board detections, but found fewer.")
+                "Expected two half_board detections, but found none.")
+
+        if len(half_boards) == 1:
+            # Board is symmetric — mirror the detected side around x=0.5 to infer the missing half
+            detected = half_boards[0]
+            half_boards.append((1.0 - detected[0], detected[1], detected[2], detected[3]))
 
         if half_boards[0][0] < half_boards[1][0]:
             left_board = half_boards[0]

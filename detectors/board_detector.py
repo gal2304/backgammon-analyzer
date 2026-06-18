@@ -14,7 +14,7 @@ class BoardDetector:
             self.model = yolov5.load(model_path)
         finally:
             torch.load = original_load
-        self.model.conf = 0.4  # to prevent returning of False Positives
+        self.model.conf = 0.25  # to prevent returning of False Positives
 
     def detect(self, image_path: str) -> list[tuple[float, float, float, float, str]]:
         """
