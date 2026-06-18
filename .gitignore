@@ -4,6 +4,9 @@ __pycache__/
 # macOS metadata
 .DS_Store
 
+# Local environment variables
+.env
+
 # Claude Code context file — local only
 CLAUDE.md
 
