@@ -7,7 +7,9 @@ from core import CoordinatesMapper, BackgammonBoard
 from engines import BackgammonEngine
 from gym_backgammon.envs.backgammon import WHITE, BLACK
 
-app = Flask(__name__, template_folder='../templates', static_folder='../static')  # root of the server is thie current file
+# root of the server is thie current file
+app = Flask(__name__, template_folder='../templates',
+            static_folder='../static')
 
 UPLOAD_FOLDER = 'uploads'  # define local directory
 MODEL_PATH = os.path.join(os.path.dirname(
@@ -61,6 +63,7 @@ def upload_file():
         detections = detector.detect(file_path)
         mapper = CoordinatesMapper.from_detections(detections)
         board = BackgammonBoard.build_board(detections, mapper)
+        engine.set_board_state(board)
         best_move, score = engine.predict_best_move(
             player, (dice_roll1, dice_roll2))
 

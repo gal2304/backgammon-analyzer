@@ -3,6 +3,7 @@ import torch
 import torch.nn as nn
 import os  # Imports the operating system module to handle file paths dynamically
 from gym_backgammon.envs.backgammon import Backgammon as Game, WHITE, BLACK
+from core.board import BackgammonBoard
 
 HIDDEN_NODES = 80  # must match the value used in train_bootstrap.py
 
@@ -45,6 +46,14 @@ class BackgammonEngine:
                 f"Weights file not found at path: {weights_path}")
 
         self.game = Game()
+
+    def set_board_state(self, board: BackgammonBoard) -> None:
+        """Sets the gym game state from the detected board before move generation."""
+        gym_board, bar, off = board.to_gym_state()
+        self.game.board = gym_board
+        self.game.bar = bar
+        self.game.off = off
+        self.game.players_positions = self.game.get_players_positions()
 
     def predict(self, board_vector: list[float]) -> float:
         """Returns White's win probability (0.0 – 1.0) for a 198 element board vector."""

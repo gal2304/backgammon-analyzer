@@ -1,5 +1,6 @@
 from __future__ import annotations
 from .coordinates_mapper import CoordinatesMapper
+from gym_backgammon.envs.backgammon import WHITE, BLACK
 
 
 class BackgammonBoard:
@@ -23,6 +24,33 @@ class BackgammonBoard:
             return self.board_list[index]
         else:
             raise IndexError("Index must be between 0 and 25 inclusive.")
+
+    def to_gym_state(self) -> tuple[list, list[int], list[int]]:
+        """
+        Converts our board_list (indices 1-24, positive=white, negative=black)
+        into the three structures gym_backgammon needs to run legal move generation.
+        Returns (board, bar, off) ready to be set directly on a Game instance.
+        """
+        gym_board = [(0, None)] * 24
+        white_total = 0
+        black_total = 0
+
+        for i in range(1, 25):
+            value = self.board_list[i]
+            if value > 0:
+                gym_board[i - 1] = (value, WHITE)
+                white_total += value
+            elif value < 0:
+                gym_board[i - 1] = (abs(value), BLACK)
+                black_total += abs(value)
+
+        white_bar = self.board_list[0]
+        black_bar = self.board_list[25]
+
+        off = [max(0, 15 - white_total - white_bar),
+               max(0, 15 - black_total - black_bar)]
+
+        return gym_board, [white_bar, black_bar], off
 
     @staticmethod
     def build_board(detections: list[tuple[float, float, float, float, str]], mapper: CoordinatesMapper) -> BackgammonBoard:
