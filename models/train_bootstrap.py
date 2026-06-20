@@ -132,6 +132,7 @@ def train() -> None:
     print(f"Training {NUM_EPISODES:,} self-play episodes → {SAVE_PATH}\n")
 
     prev_model = None
+
     for episode in range(1, NUM_EPISODES + 1):
         game = Game()
         player, roll = opening_roll()
@@ -145,33 +146,31 @@ def train() -> None:
                 game.execute_play(player, move)
 
             winner = game.get_winner()
+
             if winner is not None:
                 # Terminal: use the actual outcome as the TD target.
-                z = torch.FloatTensor([1.0 if winner == WHITE else 0.0])
-                optimizer.zero_grad()  # zero the gradients because PyTorch accumulates them by default
-                # backward() computes loss gradients for all weights via backpropagation using MSE.
-                criterion(p_t, z).backward()
-                # step() updates the network weights using the formula: weight = weight - (LEARNING_RATE * gradient).
-                optimizer.step()
-                break
+                target = torch.FloatTensor([1.0 if winner == WHITE else 0.0])
+            else:
+                player = game.get_opponent(player)
+                roll = get_dice(player)
+                # Bootstrap: target is the model's own next-state prediction (detached).
+                with torch.no_grad():
+                    target = model(torch.FloatTensor(game.get_board_features(player)))
 
-            player = game.get_opponent(player)
-            roll = get_dice(player)
-
-            # Bootstrap: target is the model's own next-state prediction (detached).
-            with torch.no_grad():
-                p_next = model(torch.FloatTensor(
-                    game.get_board_features(player)))
-
+            # zero the gradients because PyTorch accumulates them by default
             optimizer.zero_grad()
-            criterion(p_t, p_next).backward()
+            # backward() computes loss gradients for all weights via backpropagation using MSE.
+            criterion(p_t, target).backward()
+            # step() updates the network weights using the formula: weight = weight - (LEARNING_RATE * gradient).
             optimizer.step()
+
+            if winner is not None:
+                break
 
         if episode % EVAL_EVERY == 0:
             results = evaluate(model, prev_model)
             prev_str = f"{results['vs_prev'] * 100:.1f}%" if results["vs_prev"] is not None else "N/A    "
-            print(
-                f"Episode {episode:>7,}  →  vs_prev: {prev_str}    vs_random: {results['vs_random'] * 100:.1f}%")
+            print(f"Episode {episode:>7,}  →  vs_prev: {prev_str}    vs_random: {results['vs_random'] * 100:.1f}%")
             # save current as baseline for next eval
             prev_model = copy.deepcopy(model)
             save_checkpoint(model, episode)
