@@ -7,8 +7,9 @@ __pycache__/
 # Local environment variables
 .env
 
-# Claude Code context file — local only
+# Claude Code files — local only
 CLAUDE.md
+.claude/
 
 # Model weights and checkpoints — large binaries
 models/*.pt

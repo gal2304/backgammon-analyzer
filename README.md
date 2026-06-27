@@ -69,6 +69,10 @@ YOLO (object detection):
   Training is done via Roboflow + Google Colab using a custom labeled dataset.
 
 
+## License
+MIT
+
+
 ## Running Tests
 python -m pytest tests/
 
