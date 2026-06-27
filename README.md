@@ -7,9 +7,6 @@ to board points (1-24), and a TD-Gammon neural network evaluates all legal
 moves to return the best one with a win probability score.
 
 
-![Web UI](static/Page_Example.png)
-
-
 ## Architecture
 The system is split into four layers:
   detectors/     YOLOv5 inference — loads the model, runs detection on the 
@@ -26,6 +23,8 @@ The system is split into four layers:
   server.py      Flask server — single POST endpoint that orchestrates the full 
                  pipeline and serves the web UI
 
+![Web UI](static/Page_Example.png)
+
 
 ## Neural Network
 Architecture:   198 inputs -> 80 hidden nodes -> 1 output (sigmoid)
@@ -35,12 +34,12 @@ Weights:        models/td_gammon_weights.pt
 
 
 ## Object Detection
-
-![Detection Example](static/detection_example.jpg)
 Model:          YOLOv5 custom-trained on backgammon board photos
 Classes:        checker, white_checker, half_board, bar
-Dataset:       90 photos not included augmentation
+Dataset:        90 photos not including augmentation
 Confidence:     0.6 threshold
+
+![Detection Example](static/detection_example.jpg)
 
 
 ## Setup
@@ -71,10 +70,11 @@ YOLO (object detection):
 
 
 ## Running Tests
-PYTHONPATH=. python -m pytest tests/
+python -m pytest tests/
 
 
 ## Project Structure
+```
 backgammon_analyzer/
 ├── core/
 │   ├── board.py                Board state representation
@@ -97,3 +97,4 @@ backgammon_analyzer/
     ├── test_detector.py
     ├── test_engine.py
     └── test_pipeline.py
+```
