@@ -1,40 +1,41 @@
-import functools
+import sys
+import os
 import torch
-import yolov5
 from PIL import Image
+import yolov5 as _yv5
+
+# resolve the installed yolov5 package directory so torch.hub can load the model architecture
+_YOLOV5_PATH = os.path.dirname(_yv5.__file__)
+sys.path.insert(0, _YOLOV5_PATH)
+
+# yolov5's hubconf.py calls torch.load internally without weights_only=False, which
+# breaks on PyTorch 2.6+ — patch torch.load to default weights_only=False before hub loads
+_real_torch_load = torch.load
+def _patched_torch_load(*args, **kwargs):
+    kwargs.setdefault('weights_only', False)
+    return _real_torch_load(*args, **kwargs)
+torch.load = _patched_torch_load
 
 
 class BoardDetector:
     def __init__(self, model_path: str) -> None:
-        # Temporarily bypass PyTorch 2.6+ security restriction (weights_only=True) to allow YOLOv5 custom architecture classes to load.
-        # The try/finally block safely restores the original, secure torch.load function immediately after the model is loaded.
-        original_load = torch.load
-        torch.load = functools.partial(original_load, weights_only=False)
-        try:
-            self.model = yolov5.load(model_path)
-        finally:
-            torch.load = original_load
-        self.model.conf = 0.25  # to prevent returning of False Positives
+        self.model = torch.hub.load(
+            _YOLOV5_PATH,
+            'custom',
+            path=model_path,
+            source='local',
+            verbose=False
+        )
+        self.model.conf = 0.25
 
     def detect(self, image_path: str) -> list[tuple[float, float, float, float, str]]:
-        """
-        Detects all objects in the given image and returns a list of tuples containing
-        the normalized x_center, y_center, width, height, and label for each detection.
-        """
-        results = self.model(image_path)
-
-        img_w, img_h = Image.open(image_path).size
-        # xywh returns (x_center, y_center, width, height, confidence, class_id) in pixel coords
-        boxes = results.xywh[0].numpy()
+        # open with PIL first to avoid cv2 read failures on JPEG/HEIC files
+        img = Image.open(image_path).convert('RGB')
+        results = self.model(img)
         normalized_detections = []
-        for x_center, y_center, width, height, _, label_id in boxes:
-            label = self.model.names[int(label_id)]
-            normalized_detections.append((
-                x_center / img_w,
-                y_center / img_h,
-                width / img_w,
-                height / img_h,
-                label
-            ))
-
+        for *xywh, conf, cls in results.xywhn[0].tolist():
+            # xywhn gives coordinates already normalized 0-1 (n = normalized)
+            x_center, y_center, width, height = xywh
+            label = self.model.names[int(cls)]
+            normalized_detections.append((x_center, y_center, width, height, label))
         return normalized_detections

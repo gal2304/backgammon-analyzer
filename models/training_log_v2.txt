@@ -1,4 +1,4 @@
-Training 500,000 self-play episodes → /Users/gallavi2304/Desktop/Workspace/backgammon_analyzer/models/td_gammon_weights.pt
+Training 500,000 self-play episodes
 
 Episode 100,000  →  vs_prev: N/A        vs_random: 100.0%
 Episode 200,000  →  vs_prev: 55.0%    vs_random: 100.0%

@@ -44,24 +44,36 @@ class BackgammonBoard:
                 gym_board[i - 1] = (abs(value), BLACK)
                 black_total += abs(value)
 
-        white_bar = self.board_list[0]
-        black_bar = self.board_list[25]
+        white_bar = min(self.board_list[0], 15 - white_total)
+        black_bar = min(self.board_list[25], 15 - black_total)
 
-        off = [max(0, 15 - white_total - white_bar),
-               max(0, 15 - black_total - black_bar)]
+        white_off = max(0, 15 - white_total - white_bar)
+        black_off = max(0, 15 - black_total - black_bar)
 
-        return gym_board, [white_bar, black_bar], off
+        return gym_board, [white_bar, black_bar], [white_off, black_off]
 
     @staticmethod
     def build_board(detections: list[tuple[float, float, float, float, str]], mapper: CoordinatesMapper) -> BackgammonBoard:
         board = BackgammonBoard()
+        white_count = 0
+        black_count = 0
         for x_center, y_center, _, _, label in detections:
             if label not in ["checker", "white_checker"]:
                 continue
-            color_value = 1 if label == "white_checker" else -1
+            is_white = label == "white_checker"
+            # cap at 15 per player to filter out YOLO false positives
+            if is_white and white_count >= 15:
+                continue
+            if not is_white and black_count >= 15:
+                continue
+            color_value = 1 if is_white else -1
             index = mapper.get_board_index(x_center, y_center)
             if index == "Bar":
-                index = 0 if label == "white_checker" else 25
+                index = 0 if is_white else 25
             current_value = board.get_checker(index)
             board.set_checker(index, current_value + color_value)
+            if is_white:
+                white_count += 1
+            else:
+                black_count += 1
         return board

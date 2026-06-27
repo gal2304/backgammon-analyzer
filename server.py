@@ -1,6 +1,7 @@
 import os
 from flask import Flask, request, jsonify, render_template
 from werkzeug.utils import secure_filename
+from PIL import Image
 
 from detectors import BoardDetector
 from core import CoordinatesMapper, BackgammonBoard
@@ -8,12 +9,12 @@ from engines import BackgammonEngine
 from gym_backgammon.envs.backgammon import WHITE, BLACK
 
 # root of the server is thie current file
-app = Flask(__name__, template_folder='../templates',
-            static_folder='../static')
+app = Flask(__name__, template_folder='templates',
+            static_folder='static')
 
 UPLOAD_FOLDER = 'uploads'  # define local directory
 MODEL_PATH = os.path.join(os.path.dirname(
-    __file__), "..", "models", "yolo_backgammon_v2.pt")
+    __file__), "models", "yolo_backgammon_v5.pt")
 # crete the directory if it does not exist on the disk
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 # upload path into the flask global config
@@ -29,7 +30,12 @@ def format_move(best_move: tuple[tuple[int, int], ...] | None) -> list[str]:
     """
     if best_move is None:
         return ["No legal moves available"]
-    return [f"Move checker from {frm} to {to}" for frm, to in best_move]
+    result = []
+    for frm, to in best_move:
+        frm_str = "Bar" if frm == "bar" else str(frm + 1)
+        to_str = "Off" if to == "off" else str(to + 1)
+        result.append(f"Move checker from {frm_str} to {to_str}")
+    return result
 
 
 @app.route('/')
@@ -63,6 +69,7 @@ def upload_file():
         detections = detector.detect(file_path)
         mapper = CoordinatesMapper.from_detections(detections)
         board = BackgammonBoard.build_board(detections, mapper)
+
         engine.set_board_state(board)
         best_move, score = engine.predict_best_move(
             player, (dice_roll1, dice_roll2))
@@ -73,6 +80,8 @@ def upload_file():
         }), 200
 
     except Exception as e:
+        import traceback
+        traceback.print_exc()
         app.logger.error(f"Error processing upload: {str(e)}")
         return jsonify({'error': str(e)}), 500
 

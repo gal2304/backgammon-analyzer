@@ -30,17 +30,19 @@ class CoordinatesMapper:
             raise ValueError(
                 "Expected two half_board detections, but found none.")
 
+        xs = [x for x, y, w, h in half_boards]
+        if max(xs) - min(xs) < 0.15:
+            # all detections on the same side — keep only one and mirror
+            half_boards = [half_boards[0]]
+
         if len(half_boards) == 1:
             # Board is symmetric — mirror the detected side around x=0.5 to infer the missing half
             detected = half_boards[0]
             half_boards.append((1.0 - detected[0], detected[1], detected[2], detected[3]))
 
-        if half_boards[0][0] < half_boards[1][0]:
-            left_board = half_boards[0]
-            right_board = half_boards[1]
-        else:
-            left_board = half_boards[1]
-            right_board = half_boards[0]
+        # pick leftmost and rightmost to handle 3+ detections correctly
+        left_board = min(half_boards, key=lambda b: b[0])
+        right_board = max(half_boards, key=lambda b: b[0])
 
         return CoordinatesMapper(left_board, right_board)
 
@@ -68,4 +70,6 @@ class CoordinatesMapper:
                 normalized_x = (self.right_board_max_x - x_center) / \
                     (self.right_board_max_x - self.right_board_min_x)
 
+        # clamp to 0.9999 so int(6 * x) never reaches 6 and overflows past the quarter boundary
+        normalized_x = max(0.0, min(0.9999, normalized_x))
         return quarter_start + int(6 * normalized_x)
