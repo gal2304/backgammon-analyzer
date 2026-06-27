@@ -11,10 +11,8 @@ __pycache__/
 CLAUDE.md
 .claude/
 
-# Model weights and checkpoints — large binaries
-models/*.pt
+# Training checkpoints — intermediate files, not needed
 models/checkpoints/
-model.pt
 
 # Test images — large binaries
 tests/*.HEIC
