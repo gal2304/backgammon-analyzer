@@ -6,7 +6,7 @@ import torch.nn as nn
 from gym_backgammon.envs.backgammon import Backgammon as Game, WHITE, BLACK
 
 NUM_EPISODES = 500_000
-LEARNING_RATE = 0.05
+LEARNING_RATE = 0.1
 EVAL_EVERY = 100_000
 EVAL_GAMES = 100
 EPSILON = 0.10       # exploration rate: 10% of moves are random during training
@@ -121,24 +121,18 @@ def evaluate(model: TDGammonNet, prev_model: TDGammonNet | None = None, n_games:
     return {"vs_random": random_wins / 50, "vs_prev": vs_prev}
 
 
-# Training loop
 def train() -> None:
     model = TDGammonNet()
-    # responsible for updating the model's weights
-    optimizer = torch.optim.SGD(model.parameters(), lr=LEARNING_RATE)
-    # loss function for TD learning (p_t - target)^2 (Mean Squared Error)
-    criterion = nn.MSELoss()
-
-    print(f"Training {NUM_EPISODES:,} self-play episodes → {SAVE_PATH}\n")
+    optimizer = torch.optim.SGD(model.parameters(), lr=LEARNING_RATE)  # responsible for updating the model's weights
+    criterion = nn.MSELoss() # loss function for TD learning (p_t - target)^2 (Mean Squared Error)
 
     prev_model = None
-
     for episode in range(1, NUM_EPISODES + 1):
         game = Game()
         player, roll = opening_roll()
 
         for _ in range(10_000):
-            # Value of the current state — keep the graph so we can backprop.
+            # Value of the current state keep the graph so we can backprop.
             p_t = model(torch.FloatTensor(game.get_board_features(player)))
 
             move = greedy_move(model, game, player, roll, epsilon=EPSILON)
@@ -146,14 +140,12 @@ def train() -> None:
                 game.execute_play(player, move)
 
             winner = game.get_winner()
-
             if winner is not None:
-                # Terminal: use the actual outcome as the TD target.
                 target = torch.FloatTensor([1.0 if winner == WHITE else 0.0])
             else:
                 player = game.get_opponent(player)
                 roll = get_dice(player)
-                # Bootstrap: target is the model's own next-state prediction (detached).
+                # Target is the model's own next state prediction.
                 with torch.no_grad():
                     target = model(torch.FloatTensor(game.get_board_features(player)))
 
